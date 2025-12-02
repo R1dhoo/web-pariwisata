@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Info Pariwisata Indonesia</title>
+  <style>
+    :root{
+      --bg:#e8f7f4; --card:#ffffff; --accent:#2c9f95; --muted:#6b7a7a; --shadow:0 6px 20px rgba(19,33,34,0.12);
+      font-family:Inter,system-ui;
+    }
+    body.dark{
+      --bg:#0f161a; --card:#172227; --accent:#38dccc; --muted:#bcd0c8; color:#e9f5f2;
+      background:linear-gradient(180deg,#0a0e10 0%,#151c20 100%);
+    }
+    body{margin:0;background:linear-gradient(180deg,#e8f7f4 0%,#d7eef0 100%);color:#123;transition:.25s}
+    header{background:linear-gradient(90deg,rgba(0,0,0,0.35),rgba(0,0,0,0.15)),url('https://images.unsplash.com/photo-1526772662000-3f88f10405ff?q=80&w=2400&auto=format&fit=crop')center/cover;padding:48px 20px;color:white}
+    .container{max-width:1000px;margin:0 auto;padding:24px}
+    nav{display:flex;align-items:center;justify-content:space-between}
+    nav a{margin-right:20px;text-decoration:none;color:white;font-weight:600;transition:.2s}
+    nav a:hover{color:#ffd}
+    .btn{background:var(--accent);color:white;padding:8px 14px;border:none;border-radius:999px;cursor:pointer;transition:.2s}
+    .btn:hover{filter:brightness(.9)}
+    .btn.ghost{background:transparent;border:1px solid rgba(255,255,255,0.3)}
+    .hero{text-align:center;padding:40px 0}
+    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}
+
+    .card{background:var(--card);border-radius:14px;box-shadow:var(--shadow);overflow:hidden;
+      transition:transform .25s, box-shadow .25s;}
+    .card:hover{transform:translateY(-6px);box-shadow:0 10px 26px rgba(0,0,0,.18);}
+    .card img{width:100%;height:140px;object-fit:cover;transition:transform .4s}
+    .card:hover img{transform:scale(1.06)}
+    .card .body{padding:12px}
+
+    .favorites{margin-top:24px;background:var(--card);padding:12px;border-radius:12px;box-shadow:var(--shadow)}
+
+    .stars{color:#ffd73b;font-size:18px;margin:4px 0}
+    .sortbox{margin-bottom:12px;display:flex;gap:8px;align-items:center}
+    select{padding:8px;border-radius:8px}
+  </style>
+</head>
+<body>
+<header>
+  <div class="container">
+    <nav>
+      <b>Info Pariwisata Indonesia</b>
+      <div>
+        <a href="#">Home</a>
+        <a href="kontak.html">Kontak</a> <!-- 🔥 Tambahan menu kontak -->
+        <button class="btn ghost" id="nav-dark">Dark Mode</button>
+      </div>
+    </nav>
+    <div class="hero">
+      <h1>Info Pariwisata Indonesia</h1>
+      <p>Jelajahi keindahan pantai dan gunung di Nusantara.</p>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <div class="sortbox">
+    <input type="search" id="search" placeholder="Cari nama wisata..." style="flex:1;padding:10px;border-radius:8px;border:1px solid #ccc">
+    <select id="sort">
+      <option value="az">A → Z</option>
+      <option value="za">Z → A</option>
+      <option value="pantai">Pantai dulu</option>
+      <option value="gunung">Gunung dulu</option>
+    </select>
+    <button class="btn cat" data-cat="all">Semua</button>
+    <button class="btn cat" data-cat="Pantai">Pantai</button>
+    <button class="btn cat" data-cat="Gunung">Gunung</button>
+  </div>
+
+  <section>
+    <h2>Daftar Tempat Wisata</h2>
+    <div id="grid" class="grid"></div>
+    <div id="notfound" style="display:none;margin-top:10px;color:#a63">Wisata tidak ditemukan</div>
+  </section>
+
+  <section class="favorites">
+    <h4>Tempat Wisata Favorite Saya</h4>
+    <div id="fav-area"></div>
+  </section>
+
+
+</main>
+
+<div class="modal-backdrop" id="modal-backdrop" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);align-items:center;justify-content:center">
+  <div class="modal" style="background:white;padding:20px;border-radius:12px;max-width:600px;width:90%">
+    <img id="modal-img" src="" style="width:100%;border-radius:8px;height:250px;object-fit:cover">
+    <h3 id="modal-title"></h3>
+    <p id="modal-location"></p>
+    <p id="modal-desc"></p>
+    <button class="btn" id="modal-close" style="margin-top:10px">Tutup</button>
+  </div>
+</div>
+
+<script>
+const places=[
+  {id:1,name:'Pantai Kuta',location:'Bali',category:'Pantai',rating:5,img:'img/Pantai Kuta Bali.jpg',desc:'Pantai terkenal di Bali dengan pasir putih dan ombak yang cocok untuk berselancar.'},
+  {id:2,name:'Pantai Melasti',location:'Bali',category:'Pantai',rating:4,img:'img/pantai melasti.jpg',desc:'Pantai indah dengan tebing kapur dan air laut jernih di Bali Selatan.'},
+  {id:3,name:'Pantai Pandawa',location:'Bali',category:'Pantai',rating:4,img:'img/Pantai Pandawa, Bali.jpg',desc:'Pantai dengan pasir putih halus dan tebing besar, dikenal sebagai pantai para pahlawan Pandawa.'},
+  {id:4,name:'Gunung Bromo',location:'Jawa Timur',category:'Gunung',rating:5,img:'img/Gunung Bromo Jawa Timur.jpg',desc:'Gunung berapi aktif terkenal dengan pemandangan matahari terbitnya.'},
+  {id:5,name:'Gunung Semeru',location:'Jawa Timur',category:'Gunung',rating:5,img:'img/gunung semeru.jpg',desc:'Gunung tertinggi di Pulau Jawa, menantang untuk pendaki dan penuh pesona alam.'},
+  {id:6,name:'Gunung Ijen',location:'Jawa Timur',category:'Gunung',rating:4,img:'img/gunung ijen.jpg',desc:'Gunung dengan kawah biru dan fenomena api biru yang langka di dunia.'}
+];
+
+let currentCategory='all',currentQuery='',favorites=[];
+function stars(n){return '★'.repeat(n)+'☆'.repeat(5-n)}
+function sortData(arr){
+  const v=document.getElementById('sort').value;
+  if(v==='az') return arr.sort((a,b)=>a.name.localeCompare(b.name));
+  if(v==='za') return arr.sort((a,b)=>b.name.localeCompare(a.name));
+  if(v==='pantai') return arr.sort((a,b)=>a.category==='Pantai'?-1:1);
+  if(v==='gunung') return arr.sort((a,b)=>a.category==='Gunung'?-1:1);
+  return arr;
+}
+function renderGrid(){
+  const grid=document.getElementById('grid');grid.innerHTML='';
+  let f=places.filter(p=>(currentCategory==='all'||p.category===currentCategory)&& (currentQuery===''||p.name.toLowerCase().includes(currentQuery.toLowerCase())));
+  f=sortData(f);
+  document.getElementById('notfound').style.display=f.length?'none':'block';
+  f.forEach(p=>{
+    const el=document.createElement('div');el.className='card';
+    el.innerHTML=`
+      <img src="${p.img}">
+      <div class='body'>
+        <h3>${p.name}</h3>
+        <p>${p.location}</p>
+        <div class="stars">${stars(p.rating)}</div>
+        <button class='btn detail' data-id='${p.id}'>Detail</button>
+        <button class='btn addfav' data-id='${p.id}' style="margin-top:6px;background:#ffaa2b">Tambah Favorit</button>
+      </div>`;
+    el.querySelector('.detail').onclick=()=>showDetail(p.id);
+    grid.appendChild(el);
+  });
+}
+function renderFav(){
+  const fav=document.getElementById('fav-area');fav.innerHTML='';
+  favorites.forEach(f=>{
+    const d=document.createElement('div');
+    d.innerHTML=`• ${f.name} <button data-id="${f.id}" class="btn" style="padding:2px 6px;margin-left:6px;background:#d9534f">Hapus</button>`;
+    d.querySelector('button').onclick=()=>{favorites=favorites.filter(x=>x.id!==f.id);renderFav()};
+    fav.appendChild(d);
+  });
+}
+function showDetail(id){
+  const p=places.find(x=>x.id===id);
+  document.getElementById('modal-img').src=p.img;
+  document.getElementById('modal-title').textContent=p.name;
+  document.getElementById('modal-location').textContent=p.location;
+  document.getElementById('modal-desc').textContent=p.desc;
+  document.getElementById('modal-backdrop').style.display='flex';
+  scrollTo({top:0,behavior:"smooth"});
+}
+
+document.getElementById('modal-close').onclick=()=>document.getElementById('modal-backdrop').style.display='none';
+document.getElementById('search').oninput=e=>{currentQuery=e.target.value;renderGrid()};
+document.getElementById('sort').onchange=()=>renderGrid();
+document.querySelectorAll('.cat').forEach(btn=>btn.onclick=()=>{document.querySelectorAll('.cat').forEach(b=>b.classList.remove('active'));btn.classList.add('active');currentCategory=btn.dataset.cat;renderGrid()});
+document.addEventListener('click',e=>{
+  if(e.target.classList.contains('addfav')){
+    const id=parseInt(e.target.dataset.id);
+    const p=places.find(x=>x.id===id);
+    if(!favorites.find(x=>x.id===id)) favorites.push(p);
+    renderFav();
+  }
+});
+document.getElementById('nav-dark').onclick=()=>{document.body.classList.toggle('dark')};
+
+renderGrid();
+renderFav();
+</script>
+</body>
+</html>
